@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Products</title>
+  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body class="p-4">
+  <h1>Product Management</h1>
+
+  <form id="addForm" class="mb-3">
+    <div class="form-row">
+      <div class="col"><input class="form-control" id="name" placeholder="Name" required></div>
+      <div class="col"><input class="form-control" id="price" type="number" placeholder="Price" required></div>
+      <div class="col"><input class="form-control" id="stock" type="number" placeholder="Stock" value="0" required></div>
+      <div class="col"><button class="btn btn-primary btn-block" type="submit">Add</button></div>
+    </div>
+  </form>
+
+  <table class="table table-striped" id="productTable">
+    <thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const BASE = '';
+
+    async function load() {
+      const r = await fetch(`${BASE}/api/products`);
+      const data = await r.json();
+      const tbody = document.querySelector('#productTable tbody');
+      tbody.innerHTML = '';
+      data.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${p.id}</td>
+          <td>${p.name}</td>
+          <td>${p.price}</td>
+          <td>${p.stock}</td>
+          <td>
+            <a class="btn btn-sm btn-secondary" href="/products/edit/${p.id}">Edit</a>
+            <button class="btn btn-sm btn-danger" onclick="delP(${p.id})">Delete</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function delP(id) {
+      if (!confirm('Delete #' + id + '?')) return;
+      const r = await fetch(`${BASE}/api/products/${id}`, {method:'DELETE'});
+      if (!r.ok) return alert('Error');
+      load();
+    }
+
+    document.querySelector('#addForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const body = {
+        name: document.getElementById('name').value,
+        price: Number(document.getElementById('price').value),
+        stock: Number(document.getElementById('stock').value)
+      };
+      const r = await fetch(`${BASE}/api/products`, {
+        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+      });
+      if (!r.ok) return alert('Error creating');
+      e.target.reset();
+      load();
+    });
+
+    load();
+  </script>
+</body>
+</html>

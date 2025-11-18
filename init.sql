@@ -1,0 +1,20 @@
+CREATE DATABASE IF NOT EXISTS myflaskapp;
+
+USE myflaskapp;
+
+-- Tabla users
+CREATE TABLE IF NOT EXISTS users (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255),
+  email VARCHAR(255),
+  username VARCHAR(255),
+  password VARCHAR(255)
+);
+
+-- Tabla products
+CREATE TABLE IF NOT EXISTS products (
+  id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  price INT NOT NULL,
+  stock INT NOT NULL DEFAULT 0
+);
